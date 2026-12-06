@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0E0B0B">
+<meta name="robots" content="noindex">
+<title>Manifiesto 2028 · Ensayo para un mundo mejor · Escenika Microteatro</title>
+<link rel="icon" type="image/png" href="https://panel.escenikamicroteatro.com/marca/favicon-64.png">
+<!--
+  📜 MANIFIESTO 2028 · página del QR: manifiesto.escenikamicroteatro.com
+  ─────────────────────────────────────────────────────────────────────────────────────
+  Este archivo NO va en Apps Script: va en un repositorio de GitHub Pages propio (index.html), junto con el archivo CNAME
+  (con una sola línea: manifiesto.escenikamicroteatro.com).
+  Pide la página a la Web App del panel (99_Ensayo › paginaIdeaEns_) y la muestra:
+    /              → escribir una idea (y, si se quiere, el correo)
+    /?resultados   → las ideas del fin de semana
+    /?baja=CÓDIGO  → darse de baja de los avisos (enlace de los correos)
+  Si cambia la URL /exec de la Web App, cámbiala aquí también (es la misma que en el index.html del panel).
+-->
+<script>
+  var ESCENIKA_API = "https://script.google.com/macros/s/AKfycbxpz_qancQQRnDQd6huykOIWCXt_Sh3z1QjiHPwd335pq5sfDtmAfNEv7g-jyXCLMwpuw/exec";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;min-height:100%;overflow:hidden;background:#0E0B0B;color:#fff;font:16px/1.5 "Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .c{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+  .t{font:800 40px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.5px} .t b{color:#E30613} .t i{font-style:normal;color:#E30613}
+  .logo{height:40px;width:auto;display:block} .lt{font:800 32px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif} .lt i{font-style:normal;color:#E30613}
+  .giro{width:26px;height:26px;border:3px solid rgba(255,255,255,.2);border-top-color:#E30613;border-radius:50%;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .aviso{background:#fff;color:#A3201D;border-radius:12px;padding:12px 16px;max-width:380px;font-size:15px}
+  button{border:0;border-radius:10px;padding:12px 18px;font-family:inherit;font-weight:700;font-size:16px;background:#fff;color:#2A2522;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="c" id="c"><img class="logo" src="https://panel.escenikamicroteatro.com/marca/escenika-blanco.png" alt="escenika" onerror="this.outerHTML='&lt;div class=&quot;lt&quot;&gt;escen&lt;i&gt;ika&lt;/i&gt;&lt;/div&gt;'"><div class="t">MANIFIESTO <b>2028</b></div><div class="giro" aria-label="Cargando · Kargatzen"></div></div>
+<script>
+(function () {
+  function post(datos) {
+    return fetch(ESCENIKA_API, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(datos) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error("Respuesta no válida del servidor"); } });
+  }
+  // Sustituto de google.script.run: la página pública llama a sus funciones a través de doPost
+  function instalarPuente() {
+    window.google = window.google || {};
+    var nuevo = function () {
+      var ok = function () {}, ko = function (e) { console.error(e); };
+      var base = { withSuccessHandler: function (f) { ok = f; return px; }, withFailureHandler: function (f) { ko = f; return px; } };
+      var px = new Proxy(base, { get: function (t, k) {
+        if (k in t) return t[k];
+        return function () {
+          var args = [].slice.call(arguments);
+          post({ tipo: "run", fn: String(k), args: args })
+            .then(function (r) { if (!r.ok) throw new Error(r.error || "Error"); ok(r.r); })
+            .catch(function (e) { ko(e); });
+        };
+      } });
+      return px;
+    };
+    var script = { host: { close: function () {}, setHeight: function () {}, setWidth: function () {} } };
+    Object.defineProperty(script, "run", { get: nuevo });
+    window.google.script = script;
+  }
+  function fallo() {
+    document.getElementById("c").innerHTML = '<img class="logo" src="https://panel.escenikamicroteatro.com/marca/escenika-blanco.png" alt="escenika"><div class="t">MANIFIESTO <b>2028</b></div><div class="aviso">No hemos podido cargar la página. Comprueba la conexión.<br><span lang="eu">Ezin izan dugu orrialdea kargatu. Egiaztatu konexioa.</span></div><button onclick="location.reload()">Volver a intentarlo · <span lang="eu">Saiatu berriro</span></button>';
+  }
+  var q = location.search, p = { accion: "ensayo", vista: "idea" }, m = q.match(/[?&]baja=([a-z0-9]+)/i);
+  if (/[?&]resultados/i.test(q)) p.vista = "resultados";
+  if (m) { p.vista = "baja"; p.t = m[1]; }
+  post({ tipo: "pagina", p: p }).then(function (r) {
+    if (!r.ok) return fallo();
+    instalarPuente();
+    document.open(); document.write(r.html); document.close();
+    document.title = r.titulo || "Manifiesto 2028 · Escenika Microteatro";
+  }, fallo);
+})();
+</script>
+</body>
+</html>
